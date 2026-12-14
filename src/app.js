@@ -72,6 +72,17 @@ app.delete("/user", async (req, res, next) => {
   }
 });
 
+// Update User By ID
+app.patch("/user", async (req, res, next) => {
+  const id = req.body.userId;
+  try {
+    await User.findOneAndUpdate({ _id: id }, req.body);
+    res.send("User Updated");
+  } catch (err) {
+    res.status(400).send("Some error occcurred");
+  }
+});
+
 connectDB()
   .then(() => {
     console.log("DB connected successfully ");
