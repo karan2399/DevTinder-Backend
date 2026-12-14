@@ -6,6 +6,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: true,
       minLength: 2,
+      maxLength: 255,
     },
     lastName: {
       type: String,
@@ -20,7 +21,12 @@ const userSchema = new mongoose.Schema(
     password: {
       type: String,
       required: true,
-      minLength: 8,
+      validate(value) {
+        const hasSpecialChar = ["@", "!"].some((char) => value.includes(char));
+        if (value.length < 8 || !hasSpecialChar) {
+          throw new Error("Password Min Length is 8 and must include @ or !");
+        }
+      },
     },
     gender: {
       type: String,
