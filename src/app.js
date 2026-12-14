@@ -13,10 +13,13 @@ app.post("/signup", async (req, res, next) => {
   const user = new User(obj);
 
   try {
+    if (obj?.skills?.length > 10) {
+      throw new Error("Skills cannot be more than 10");
+    }
     await user.save();
     res.send("User Added Succesfully.");
   } catch (err) {
-    res.status(400).send("Some Error Occurred.." + err);
+    res.status(400).send("Some Error Occurred.." + err.message);
   }
 });
 
@@ -84,10 +87,10 @@ app.patch("/user/:id", async (req, res, next) => {
     );
 
     if (!isUpdateAllowed) {
-      throw new Error("Cant Update Field");
+      throw new Error("Update Not Allowed");
     }
 
-    if (data.skills.length > 10) {
+    if (data?.skills?.length > 10) {
       throw new Error("Skills cannot be more than 10");
     }
 

@@ -1,4 +1,5 @@
 const { default: mongoose } = require("mongoose");
+const validator = require("validator");
 
 const userSchema = new mongoose.Schema(
   {
@@ -17,14 +18,18 @@ const userSchema = new mongoose.Schema(
       lowercase: true,
       unique: true,
       trim: true,
+      validate(value) {
+        if (!validator.isEmail(value)) {
+          throw new Error("Invalid Email Address");
+        }
+      },
     },
     password: {
       type: String,
       required: true,
       validate(value) {
-        const hasSpecialChar = ["@", "!"].some((char) => value.includes(char));
-        if (value.length < 8 || !hasSpecialChar) {
-          throw new Error("Password Min Length is 8 and must include @ or !");
+        if (!validator.isStrongPassword(value)) {
+          throw new Error("Please Enter a Strong Password");
         }
       },
     },
@@ -42,6 +47,11 @@ const userSchema = new mongoose.Schema(
     },
     photoUrl: {
       type: String,
+      validate(value) {
+        if (!validator.isURL(value)) {
+          throw new Error("Invalid URL");
+        }
+      },
     },
     about: {
       type: String,
