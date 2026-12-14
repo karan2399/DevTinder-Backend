@@ -16,7 +16,7 @@ app.post("/signup", async (req, res, next) => {
     await user.save();
     res.send("User Added Succesfully.");
   } catch (err) {
-    res.status(400).send("Some Error Occurred..");
+    res.status(400).send("Some Error Occurred.." + err);
   }
 });
 
