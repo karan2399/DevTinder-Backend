@@ -73,13 +73,28 @@ app.delete("/user", async (req, res, next) => {
 });
 
 // Update User By ID
-app.patch("/user", async (req, res, next) => {
-  const id = req.body.userId;
+app.patch("/user/:id", async (req, res, next) => {
+  const id = req.params?.id;
+  const data = req.body;
+
   try {
-    await User.findOneAndUpdate({ _id: id }, req.body);
+    const IS_ALLOWED_FIELDS = ["photoUrl", "skills", "gender", "about"];
+    const isUpdateAllowed = Object.keys(data).every((k) =>
+      IS_ALLOWED_FIELDS.includes(k),
+    );
+
+    if (!isUpdateAllowed) {
+      throw new Error("Cant Update Field");
+    }
+
+    if (data.skills.length > 10) {
+      throw new Error("Skills cannot be more than 10");
+    }
+
+    await User.findOneAndUpdate({ _id: id }, data);
     res.send("User Updated");
   } catch (err) {
-    res.status(400).send("Some error occcurred");
+    res.status(400).send("Some error occcurred : " + err.message);
   }
 });
 
