@@ -1,3 +1,4 @@
+require("dotenv").config();
 const express = require("express");
 const { adminAuth } = require("./middlewares/adminAuth");
 const connectDB = require("./config/database");
@@ -12,5 +13,5 @@ connectDB()
     });
   })
   .catch((err) => {
-    console.log("DB connection failed");
+    console.log("DB connection failed " + err);
   });
