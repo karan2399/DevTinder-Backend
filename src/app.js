@@ -1,47 +1,22 @@
 const express = require("express");
+const { adminAuth } = require("./adminAuth");
 
 const app = express();
 
-app.get("/user", (req, res) => {
-  console.log(req.query);
+app.use("/admin", adminAuth);
 
-  res.send("Get User");
+app.get("/admin", (req, res) => {
+  // try {
+  throw new Error("adsasdasd");
+  // } catch (err) {
+  //   res.status(500).send("Error handled");
+  // }
 });
 
-// ? b is optional, abc will work and ac will also work
-app.get("/a{b}c", (req, res) => {
-  res.send("Get User");
-});
-
-// ?  b can be n number of times, abc will work and abbc,abbbbbc will also work
-app.get(/^\/ab+c$/, (req, res) => {
-  res.send("Get User");
-});
-
-// ? anything can be there between ab and cd, abasdsaadadcd will work
-app.get(/^\/ab.*cd$/, (req, res) => {
-  res.send("Get User");
-});
-
-app.get("/user/:userId", (req, res) => {
-  console.log(req.params);
-  res.send("Get User");
-});
-
-app.post("/user", (req, res) => {
-  res.send("Post User");
-});
-
-app.delete("/user", (req, res) => {
-  res.send("Delete User");
-});
-
-app.put("/user", (req, res) => {
-  res.send("Put User");
-});
-
-app.use("/test", (req, res) => {
-  res.send("Test");
+app.use("/", (err, req, res, next) => {
+  if (err) {
+    res.status(500).send("Error Handlded " + err);
+  }
 });
 
 app.listen(3000, () => {
