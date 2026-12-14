@@ -83,6 +83,17 @@ app.patch("/user", async (req, res, next) => {
   }
 });
 
+// Update User By EmailID
+app.patch("/userByEmail", async (req, res, next) => {
+  const emailId = req.body.emailId;
+  try {
+    await User.findOneAndUpdate({ emailId: emailId }, req.body);
+    res.send("User Updated");
+  } catch (err) {
+    res.status(400).send("Some error occcurred");
+  }
+});
+
 connectDB()
   .then(() => {
     console.log("DB connected successfully ");
