@@ -42,16 +42,12 @@ app.post("/login", async (req, res, next) => {
     if (!user) {
       throw new Error("INVALID CREDENTIALS");
     }
-    const isPwValid = await bcrypt.compare(password, user.password);
+    const isPwValid = user.validatePassword(password);
     if (isPwValid) {
-      const eightDays = 8 * 24 * 60 * 60 * 1000;
-      res.cookie(
-        "token",
-        jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
-          expiresIn: "7d",
-        }),
-        { expires: new Date() + eightDays },
-      );
+      const token = await user.getJWT();
+      res.cookie("token", token, {
+        expires: new Date(Date.now() + 8 * 3600000),
+      });
       res.send("Login Successfull");
     } else {
       throw new Error("INVALID CREDENTIALS");

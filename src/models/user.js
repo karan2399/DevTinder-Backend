@@ -1,5 +1,7 @@
 const { default: mongoose } = require("mongoose");
 const validator = require("validator");
+const jwt = require("jsonwebtoken");
+const bcrypt = require("bcrypt");
 
 const userSchema = new mongoose.Schema(
   {
@@ -64,5 +66,24 @@ const userSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+// Schema Methods are closely related to User, so you can attach them to the user schema.
+userSchema.methods.getJWT = async function () {
+  // Arrow functions wont work here
+  const user = this;
+  const token = await jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
+  return token;
+};
+
+userSchema.methods.validatePassword = async function (passwordInputByUser) {
+  const user = this;
+  const passwordHash = user.password;
+  const isPasswordValid = await bcrypt.compare(
+    passwordInputByUser,
+    passwordHash,
+  );
+  return isPasswordValid;
+};
 const User = mongoose.model("User", userSchema);
 module.exports = User;
