@@ -1,72 +1,20 @@
 require("dotenv").config();
 const express = require("express");
 const connectDB = require("./config/database");
-const { validateSignUpData } = require("./utils/validation");
-const bcrypt = require("bcrypt");
-const User = require("./models/user");
-const jwt = require("jsonwebtoken");
+
 const cookieParser = require("cookie-parser");
 const { userAuth } = require("./middlewares/auth");
+const authRouter = require("./routes/auth");
+const profileRouter = require("./routes/profile");
 
 const app = express();
 
 app.use(express.json());
 app.use(cookieParser());
 
-// Signup API
-app.post("/signup", async (req, res, next) => {
-  try {
-    validateSignUpData(req.body);
-
-    const { firstName, lastName, emailId, password } = req.body;
-    const hashedPw = await bcrypt.hash(password, 10);
-    const user = new User({
-      firstName: firstName,
-      lastName: lastName,
-      emailId: emailId,
-      password: hashedPw,
-    });
-
-    await user.save();
-    res.send("User Added Succesfully.");
-  } catch (err) {
-    res.status(400).send("ERROR: " + err.message);
-  }
-});
-
-// Login API
-app.post("/login", async (req, res, next) => {
-  try {
-    const { emailId, password } = req.body;
-    const user = await User.findOne({ emailId: emailId });
-    if (!user) {
-      throw new Error("INVALID CREDENTIALS");
-    }
-    const isPwValid = user.validatePassword(password);
-    if (isPwValid) {
-      const token = await user.getJWT();
-      res.cookie("token", token, {
-        expires: new Date(Date.now() + 8 * 3600000),
-      });
-      res.send("Login Successfull");
-    } else {
-      throw new Error("INVALID CREDENTIALS");
-    }
-  } catch (err) {
-    res.status(400).send("ERROR: " + err.message);
-  }
-});
-
-// Profile API
-app.get("/profile", userAuth, async (req, res, next) => {
-  try {
-    const user = req.user;
-    res.send(user);
-  } catch (err) {
-    res.status(400).send("ERROR: " + err.message);
-  }
-});
-
+app.use("/", authRouter);
+app.use("/", profileRouter);
+// DB Connection
 connectDB()
   .then(() => {
     console.log("DB connected successfully ");
