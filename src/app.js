@@ -1,27 +1,36 @@
 require("dotenv").config();
 const express = require("express");
-const { adminAuth } = require("./middlewares/adminAuth");
 const connectDB = require("./config/database");
+const { validateSignUpData } = require("./utils/validation");
+const bcrypt = require("bcrypt");
 const User = require("./models/user");
 
 const app = express();
 
 app.use(express.json());
 
+// Signup API
 app.post("/signup", async (req, res, next) => {
-  const obj = req.body;
-  const user = new User(obj);
-
   try {
-    if (obj?.skills?.length > 10) {
-      throw new Error("Skills cannot be more than 10");
-    }
+    validateSignUpData(req.body);
+
+    const { firstName, lastName, emailId, password } = req.body;
+    const hashedPw = await bcrypt.hash(password, 10);
+    const user = new User({
+      firstName: firstName,
+      lastName: lastName,
+      emailId: emailId,
+      password: hashedPw,
+    });
+
     await user.save();
     res.send("User Added Succesfully.");
   } catch (err) {
-    res.status(400).send("Some Error Occurred.." + err.message);
+    res.status(400).send("ERROR: " + err.message);
   }
 });
+
+// Login API
 
 // Get All Users
 app.get("/feed", async (req, res, next) => {
