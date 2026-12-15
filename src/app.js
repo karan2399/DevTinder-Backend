@@ -32,6 +32,25 @@ app.post("/signup", async (req, res, next) => {
 
 // Login API
 
+app.post("/login", async (req, res, next) => {
+  try {
+    const { emailId, password } = req.body;
+    const user = await User.findOne({ emailId: emailId });
+    if (!user) {
+      throw new Error("INVALID CREDENTIALS");
+    }
+    console.log(user.password);
+    const isPwValid = await bcrypt.compare(password, user.password);
+    if (isPwValid) {
+      res.send("Login Successfull");
+    } else {
+      throw new Error("INVALID CREDENTIALS");
+    }
+  } catch (err) {
+    res.status(400).send("ERROR: " + err.message);
+  }
+});
+
 // Get All Users
 app.get("/feed", async (req, res, next) => {
   try {
