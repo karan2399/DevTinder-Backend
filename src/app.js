@@ -4,10 +4,14 @@ const connectDB = require("./config/database");
 const { validateSignUpData } = require("./utils/validation");
 const bcrypt = require("bcrypt");
 const User = require("./models/user");
+const jwt = require("jsonwebtoken");
+const cookieParser = require("cookie-parser");
+const { userAuth } = require("./middlewares/auth");
 
 const app = express();
 
 app.use(express.json());
+app.use(cookieParser());
 
 // Signup API
 app.post("/signup", async (req, res, next) => {
@@ -31,7 +35,6 @@ app.post("/signup", async (req, res, next) => {
 });
 
 // Login API
-
 app.post("/login", async (req, res, next) => {
   try {
     const { emailId, password } = req.body;
@@ -39,9 +42,16 @@ app.post("/login", async (req, res, next) => {
     if (!user) {
       throw new Error("INVALID CREDENTIALS");
     }
-    console.log(user.password);
     const isPwValid = await bcrypt.compare(password, user.password);
     if (isPwValid) {
+      const eightDays = 8 * 24 * 60 * 60 * 1000;
+      res.cookie(
+        "token",
+        jwt.sign({ _id: user._id }, process.env.JWT_SECRET, {
+          expiresIn: "7d",
+        }),
+        { expires: new Date() + eightDays },
+      );
       res.send("Login Successfull");
     } else {
       throw new Error("INVALID CREDENTIALS");
@@ -51,92 +61,13 @@ app.post("/login", async (req, res, next) => {
   }
 });
 
-// Get All Users
-app.get("/feed", async (req, res, next) => {
+// Profile API
+app.get("/profile", userAuth, async (req, res, next) => {
   try {
-    const users = await User.find({});
-    if (users.length === 0) {
-      res.status(404).send("Users list is empty");
-    }
-    res.send(users);
+    const user = req.user;
+    res.send(user);
   } catch (err) {
-    res.status(400).send("User List is Empty");
-  }
-});
-
-// Get user by email
-app.get("/user", async (req, res, next) => {
-  try {
-    const userEmail = req.body.emailId;
-    const usersByEmail = await User.findOne({ emailId: userEmail });
-    if (usersByEmail.length === 0) {
-      res.status(404).send("User not found");
-    }
-    res.send(usersByEmail);
-  } catch (err) {
-    res.status(400).send("User not found");
-  }
-});
-
-// Get user by ID
-app.get("/user/:id", async (req, res, next) => {
-  try {
-    const userId = req.params["id"];
-    const usersById = await User.findOne({ _id: userId });
-    if (usersById.length === 0) {
-      res.status(404).send("User not found");
-    }
-    res.send(usersById);
-  } catch (err) {
-    res.status(400).send("User not found");
-  }
-});
-
-// Delete User By ID
-app.delete("/user", async (req, res, next) => {
-  const id = req.body.userId;
-  try {
-    await User.findByIdAndDelete({ _id: id });
-    res.send("User Deleted");
-  } catch (err) {
-    res.status(400).send("Some error occcurred");
-  }
-});
-
-// Update User By ID
-app.patch("/user/:id", async (req, res, next) => {
-  const id = req.params?.id;
-  const data = req.body;
-
-  try {
-    const IS_ALLOWED_FIELDS = ["photoUrl", "skills", "gender", "about"];
-    const isUpdateAllowed = Object.keys(data).every((k) =>
-      IS_ALLOWED_FIELDS.includes(k),
-    );
-
-    if (!isUpdateAllowed) {
-      throw new Error("Update Not Allowed");
-    }
-
-    if (data?.skills?.length > 10) {
-      throw new Error("Skills cannot be more than 10");
-    }
-
-    await User.findOneAndUpdate({ _id: id }, data);
-    res.send("User Updated");
-  } catch (err) {
-    res.status(400).send("Some error occcurred : " + err.message);
-  }
-});
-
-// Update User By EmailID
-app.patch("/userByEmail", async (req, res, next) => {
-  const emailId = req.body.emailId;
-  try {
-    await User.findOneAndUpdate({ emailId: emailId }, req.body);
-    res.send("User Updated");
-  } catch (err) {
-    res.status(400).send("Some error occcurred");
+    res.status(400).send("ERROR: " + err.message);
   }
 });
 
