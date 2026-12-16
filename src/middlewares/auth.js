@@ -5,6 +5,9 @@ const userAuth = async (req, res, next) => {
   try {
     const cookies = req.cookies;
     const { token } = cookies;
+    if (!token) {
+      throw new Error("User Authentication Failed");
+    }
     const id = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findOne({ _id: id });
     req.user = user;
