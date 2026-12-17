@@ -35,7 +35,6 @@ authRouter.post("/login", async (req, res, next) => {
       throw new Error("INVALID CREDENTIALS");
     }
     const isPwValid = await user.validatePassword(password);
-    console.log(isPwValid);
     if (isPwValid) {
       const token = await user.getJWT();
       res.cookie("token", token, {
